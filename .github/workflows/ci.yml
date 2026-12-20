@@ -20,6 +20,14 @@ jobs:
           node-version-file: '.nvmrc'
       - name: Detect major-version mismatches
         run: node scripts/check-version-drift.js
+      - name: Assert Node version matches .nvmrc
+        run: |
+          node scripts/check-node-version.js || {
+            echo ""
+            echo "::error::Node version drift detected. See above for remediation instructions."
+            echo "To fix: update .nvmrc, backend/Dockerfile, frontend/Dockerfile atomically in one PR."
+            exit 1
+          }
 
   audit:
     name: Dependency security audit
